@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz by Xed</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .quiz-container {
+            width: 90%;
+            max-width: 600px;
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            transition: 0.3s ease-in-out;
+        }
+        .quiz-container:hover {
+            transform: translateY(-5px);
+        }
+        h2 {
+            font-size: 26px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        .options li {
+            margin: 10px 0;
+            padding: 12px;
+            background: #f1f1f1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 18px;
+        }
+        .options li:hover {
+            background: #007BFF;
+            color: white;
+        }
+        .hidden { display: none; }
+        #timer {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: red;
+        }
+        button {
+            padding: 12px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+            display: block;
+            margin: 15px auto 0;
+            width: 100%;
+        }
+        button:hover {
+            background: #218838;
+        }
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #007BFF;
+            transition: width 0.3s;
+        }
+        .congratulations {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        footer {
+            position: fixed;
+            right: 10px;
+            bottom: 10px;
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+        footer a {
+            color: #FFD700;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        .selected {
+            background: #007BFF !important;
+            color: white !important;
+            font-weight: bold;
+        }
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #007BFF;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h2>Quiz - for General Information Only</h2>
+        <div class="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p id="timer">Time Left: 10:00</p>
+        <div id="quiz">
+            <img id="question-image" class="hidden" alt="Question Image">
+            <p class="question" id="question"></p>
+            <ul class="options" id="options"></ul>
+            <button onclick="nextQuestion()">Next</button>
+        </div>
+        <div id="result" class="hidden">
+            <h3>Your Score: <span id="score"></span></h3>
+            <h3 id="status"></h3>
+            <button onclick="restartQuiz()">Restart</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Short Quiz created for Fun | <a href="https://www.facebook.com/Xed.Paulo" target="_blank">Visit my Facebook</a></p>
+    </footer>
+    
+    <script>
+
+        document.addEventListener("contextmenu", (e) => e.preventDefault());
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I")) {
+                e.preventDefault();
+                }
+            });
+
+        let allQuestions = [
+            {subject: "General Info", question: "The executive power shall be vested in the _________.", options: [{ text: "President of the Philippines" }, { text: "Senate President" }, { text: "Speaker of the House"}, { text: "Chief Justice"}, { text: "Chief Executive"}], answer: 0 },
+            {subject: "General Info", question: "What are the 3 main branches of the Government of the Philippines?", options: [{ text: "Executive, Legislative, and Military" }, { text: "President, Senate, and Supreme Court" }, { text: "Congress, Cabinet, and Judiciary"}, { text: "Legislative, Executive, Judicial"}, { text: "Executive, Senate, Judiciary"}], answer: 3 },
+            {subject: "General Info", question: "The legislative power shall be vested in the _________ which shall consist of a Senate and a House of Representatives", options: [{ text: "National Assembly" }, { text: "Bicameral Legislature" }, { text: "Congress of the Philippines"}, { text: "Legislative Council"}, { text: "Cabinet"}], answer: 2 },
+            {subject: "General Info", question: "How long shall the term of office of the senators be commenced?", options: [{ text: "2 years" }, { text: "3 years" }, { text: "4 years" }, { text: "5 years"}, { text: "6 years"}], answer: 4 },
+            {subject: "General Info", question: "The term of office of the President and Vice-president of the Philippines shall be up to how many years?", options: [{ text: "2 years" }, { text: "3 years" }, { text: "4 years" }, { text: "5 years"}, { text: "6 years"}], answer: 4 }, 
+            {subject: "General Info", question: "The members of the House of Representatives shall be elected for a term of _______.", options: [{ text: "2 years" }, { text: "3 years" }, { text: "4 years" }, { text: "5 years"}, { text: "6 years"}], answer: 1 },
+            {subject: "General Info", question: "The following shall be exempted from taxation except:", options: [{ text: "Churches and convents" }, { text: "Lands and buildings" }, { text: "Charitable institutions"}, { text: "Non-profit cemeteries"}, { text: "Government-owned properties"}], answer: 1 },
+            {subject: "General Info", question: "The Congress, by a vote of ____ of both Houses in joint session assembled, voting separately, shall have the sole power to declare a state of war.", options: [{ text: "Majority" }, { text: "One-half" }, { text: "One-thirds"}, { text: "Two-thirds"}, { text: "Three-fourths"}], answer: 3 },
+            {subject: "General Info", question: "It states that “no person shall be deprived of life, liberty, or property without due process of law, nor any person be denied the equal protection of the laws.”", options: [{ text: "Human Rights" }, { text: "Bill of Rights" }, { text: "Miranda Rights"}, { text: "Civil Rights"}, { text: "Universal Declaration of Human Rights"}], answer: 1 },
+            {subject: "General Info", question: "The three inherent powers of the state are the following except one:", options: [{ text: "Police Power" }, { text: "Power to Impeach" }, { text: "Power of Eminent Domain"}, { text: "Power of Taxation"}], answer: 1 },
+            {subject: "General Info", question: "It is the power of the State to promote public welfare by restraining the use of both liberty and property of all people.", options: [{ text: "Police Power" }, { text: "Power to Impeach" }, { text: "Power of Eminent Domain"}, { text: "Power of Taxation"}, { text: "Power of Escheat"}], answer: 0 }, 
+            {subject: "General Info", question: "It is the power of the State to take properties for the purpose of public use upon payment of just compensation.", options: [{ text: "Police Power" }, { text: "Power to Impeach" }, { text: "Power of Eminent Domain"}, { text: "Power of Taxation"}, { text: "Power of Escheat"}], answer: 2 }, 
+            {subject: "General Info", question: "It is the power of the State to impose charge or burden to persons and properties, and property rights for the purpose of raising revenues to protect the people and extend public projects and services", options: [{ text: "Police Power" }, { text: "Power to Impeach" }, { text: "Power of Eminent Domain"}, { text: "Power of Taxation"}, { text: "Power of Escheat"}], answer: 3 }, 
+            {subject: "General Info", question: "The following are members of the Constitutional Commission except:", options: [{ text: " Civil Service Commission" }, { text: "Commission on Civil Rights" }, { text: "Commission on Elections"}, { text: " Commission on Audit"}], answer: 1 }, 
+            {subject: "General Info", question: "Who shall have the exclusive power to initiate all cases of impeachment?", options: [{ text: "House of Blue Ribbon Committee" }, { text: "House of Representatives" }, { text: "House of the Senate"}, { text: "Speaker of the House"}, { text: "Senate President"}], answer: 1 }, 
+            {subject: "General Info", question: "R.A. 6713 is an act to uphold the time-honored principle of public office being apublic trust, granting incentives and rewards for exemplary service, enumerating prohibited acts and providing penalties for violations thereof and for other purposes", options: [{ text: "Constitution" }, { text: "Local Government Code" }, { text: "Code of Government Officials"}, { text: "Code of Conduct and Ethical Standards for Public Officials and Employees"}, { text: "Revised Administrative Code" }], answer: 3 }, 
+            {subject: "General Info", question: "Who shall have the sole power to try and decide all cases of impeachment?", options: [{ text: "House of Blue Ribbon Committee" }, { text: "House of Representatives" }, { text: "Supreme Court"}, { text: "Speaker of the House"}, { text: "Senate"}], answer: 4 }, 
+            {subject: "General Info", question: "It is the electoral process by which an initiative on the Constitution is either approved or rejected by the people.", options: [{ text: "Referendum" }, { text: "Plebiscite" }, { text: "Certiorari"}, { text: "Initiative"}, { text: "Recall" }], answer: 1 }, 
+            {subject: "General Info", question: "It is the power of the electorate to approve or reject a legislation through an election called for the purpose", options: [{ text: "Referendum" }, { text: "Plebiscite" }, { text: "Petition"}, { text: "Initiative"}, { text: "Proclamation" }], answer: 0 }, 
+            {subject: "General Info", question: "Which of the  following is covered by the Republic Act 6713", options: [{ text: "Private Sector Employee" }, { text: "Foreign Nationals employed in the Philippines" }, { text: "Public Officials and Employees"}, { text: "Independent Contractor"}, { text: "Barangay Health Worker" }], answer: 2 }, 
+            {subject: "General Info", question: "Which government agency is responsible for the implementation and enforcement of Republic Act 6713", options: [{ text: "Department of Justice" }, { text: "Civil Service Commission" }, { text: "Sandiganbayan"}, { text: "Office of the Ombudsman"}, { text: "Commission on Audit" }], answer: 1 },
+            {subject: "General Info", question: "Which of the following is NOT one of the terms of conduct for government employeese", options: [{ text: "Accountability" }, { text: "Political neutrality" }, { text: "Professionalism"}, { text: "Justness and sincerity"}, { text: "Responsiveness to the Public" }], answer: 0 },
+            {subject: "General Info", question: "Environmental law providing for an ecological solid waste management program creating necessary mechanism, incentives, prohibition and penalties", options: [{ text: "R.A. 8749 or the Philippines Clean Air Act of 1999" }, { text: "Ecological solid waste management Act of 2000" }, { text: "Anti-pollution Reduction Act"}, { text: "Waste Recycling and disposal Act"}, { text: "Toxic Substances and Hazardous Waste Control Act" }], answer: 1 },
+            {subject: "General Info", question: "Today, the world's number one problem is:", options: [{ text: "Pollution" }, { text: "Population explosion" }, { text: "Nuclear proliferation"}, { text: "Natural calamities"}, { text: "Climate Change" }], answer: 1 },
+            {subject: "General Info", question: "What is the result of greenhouse effect?", options: [{ text: "Global warming" }, { text: "Robust vegetation on the earth's surface" }, { text: "Cooling of the earth"}, { text: "Desertification"}, { text: "Rising Sea Levels" }], answer: 0 },
+            {subject: "General Info", question: "Global atmospheric temperatures are likely to be increased due to:", options: [{ text: "Burning of fossil fuel" }, { text: "Water Pollution" }, { text: "Soil Erosion"}, { text: "Deforestation" }, { text: "None of the Above"}], answer: 0 },
+            {subject: "General Info", question: "Ozone layer is present in:", options: [{ text: "Troposphere" }, { text: "Mesosphere" }, { text: "Stratosphere"}, { text: "Thermosphere"},  { text: "Exosphere" }], answer: 2 },
+            {subject: "General Info", question: "Which one of the following gases can deplete the ozone layer in the upper atmosphere?", options: [{ text: "Methane" }, { text: "Ammonia" }, { text: "Sulfur Dioxide"}, { text: "Carbon Dioxide"}, { text: "Chlorofluorocarbons (CFCs)" }], answer: 0 },
+            {subject: "General Info", question: "Formation of hole in Ozone is maximum over", options: [{ text: "Asia" }, { text: "Antarctica" }, { text: "Europe"}, { text: "America"}, { text: "Arctic" }], answer: 1 },
+            {subject: "General Info", question: "Which of the following statements best describes the relationship between global warming and ozone depletion?  ", options: [{ text: "Ozone depletion contributes to global warming." }, { text: "Global warming causes ozone depletion." }, { text: "Ozone depletion and global warming have nothing to do with each other."}, { text: "Excessive build-up of carbon dioxide causes both global warming and ozone depletion."}, { text: "The greenhouse effect is the primary cause of ozone depletion. " }], answer: 0 },
+            {subject: "General Info", question: "What form of government does the Philippines adopt? ", options: [{ text: "Republican" }, { text: "Democratic" }, { text: "Unitary Presidential"}, { text: "Both Republican and Democratic"}, { text: "None of the above" }], answer: 3 },
+            {subject: "General Info", question: "According to Article III, Section 15 of the Constitution, the writ of habeas corpus may be suspended in times of rebellion or what?", options: [{ text: "Martial law" }, { text: "War" }, { text: "Terrorism"}, { text: "Invasion"}, { text: "National emergency" }], answer: 3 },
+            {subject: "General Info", question: "The Lower Chamber of the Congress of the Philippines is known by what name?", options: [{ text: "Senate" }, { text: "Congressional Lower Chamber" }, { text: "National Assembly"}, { text: "House of Representatives"}, { text: "Parliament" }], answer: 3 },
+            {subject: "General Info", question: "A Member of either house of Congress may be expelled by their fellow Members. For a Member to be expelled, how much of the total number of Members of a house must concur with the expulsion?", options: [{ text: "Majority" }, { text: "One-half" }, {text: "One-thirds" }, { text: "Two-thirds"}, { text: "Three-fourths"}], answer: 3 },
+            {subject: "General Info", question: "If a President wishes to veto a bill, he/she must communicate it within a certain span of time, otherwise the bill will become a law. How long is this span of time?", options: [{ text: "3 weeks" }, { text: "60 days" }, { text: "48 days"}, { text: "30 days"}, { text: "15 working days" }], answer: 3 },
+            {subject: "General Info", question: "Elective or appointive public officials or employees cannot accept any present, compensation, office or title of any kind from any foreign government without the consent of:", options: [{ text: "The President" }, { text: "The Ombudsman" }, { text: "The Chief Justice"}, { text: "The Agency Head"}, { text: "Congress" }], answer: 4 },
+            {subject: "General Info", question: "Which of the following rights ensure the well-being of the individual and foster preservation, enrichment and dynamic evolution of national culture based on the principle of unity in diversity in a climate of free artistic and intellectual expression?", options: [{ text: "Political rights" }, { text: "Civil rights" }, { text: "Inherent rights"}, { text: "Cultural rights"}, { text: "Economic and Social rights" }], answer: 3 },
+            {subject: "General Info", question: "Right that guarantees similar treatment to all persons similarly situated and precludes arbitrary or unjust discrimination to secure and safeguard such right is called the _________.", options: [{ text: "right against double jeopardy" }, { text: "right to just compensation" }, { text: "right to equal protection of the law"}, { text: "right to due process of law"}, { text: "right to profess one’s faith or religion" }], answer: 2 },
+            {subject: "General Info", question: "The right to privacy of a person is defined as one’s right to __________.", options: [{ text: "go where one pleases" }, { text: "believe whatever one whishes" }, { text: "build a home wherever one chooses"}, { text: "be a member of any group"}, { text: "be free from unwarranted publicity" }], answer: 4 },
+            {subject: "General Info", question: "A voter is disqualified from exercising the right to suffrage if said voter __________.", options: [{ text: "is illiterate" }, { text: "is poor" }, { text: "is a naturalized Filipino citizen"}, { text: "turned 20 years old just before the election"}, { text: "has been a resident of the Philippine for less than six months" }], answer: 4 },
+            {subject: "General Info", question: "Who may be appointed as member of the Cabinet without needing confirmation from the Commission on Appointments?", options: [{ text: "Senate President" }, { text: "Any Senator" }, { text: "Vice-President"}, { text: "Speaker of the House"}, { text: "Any Congress Representative" }], answer: 2 },
+            {subject: "General Info", question: "The right of private individuals to secure for themselves the enjoyment of their means of happiness such as the right to a name, the right to form a family, and the right to security of personal papers and effects are called ___________.", options: [{ text: "Economic and Social rights" }, { text: "Cultural Rights" }, { text: "Civil Rights"}, { text: "Inherent rights"}, { text: "Political rights" }], answer: 2 },
+            {subject: "General Info", question: "Who among the following is responsible for determining the existence of probable cause for the issuance of a warrant of arrest or search warrant?", options: [{ text: "Lawyer" }, { text: "Prosecutor" }, { text: "Plaintiff"}, { text: "Judge"}, { text: "Police Investigator" }], answer: 3 },
+            {subject: "General Info", question: "Fishery resource in marine and coastal waters may be considered as “open access resources” because of the __________.", options: [{ text: "mobile nature of fish and water" }, { text: "difficulty in marking sea boundaries" }, { text: "proliferation of fish pens"}, { text: "overfishing in municipal waters"}, { text: "increasing demand for fish, which is rich in protein" }], answer: 1 },
+            {subject: "General Info", question: "Which of the following is NOT a qualification to be elected as President of the Philippines?", options: [{ text: "Must be a natural-born citizen of the Philippines" }, { text: "Must be at least 35 years old on the day of the election" }, { text: "Must be a registered voter"}, { text: "Must be able to read and write"}, { text: "Must have been a resident of the Philippines for at least 10 years immediately preceding the election" }], answer: 1 },
+            {subject: "General Info", question: "Which of the following is NOT a requirement for a legislative district?", options: [{ text: "It must be contiguous, compact, and adjacent" }, { text: "A city with at least 250,000 people can have at least one representative" }, { text: "Each province must have at least one representative"}, { text: "The religious sector must be given a district by law"}, { text: "Reapportionment must occur within three years after a census" }], answer: 3 },
+            {subject: "General Info", question: "From the time of separation from the government service, public officials are prohibited from accepting employment in any private enterprise previously regulated by their office for a period of _________.", options: [{ text: "3 years" }, { text: "2 years" }, { text: "1 year"}, { text: "10 months"}, { text: "6 months" }], answer: 2 },
+            {subject: "General Info", question: "Within the prescribed period of time public officials and employees are required to file their statement of assets and liabilities and financial disclosure in the following instances, EXCEPT _________.", options: [{ text: "Assumption of office" }, { text: "Compulsory retirement" }, { text: "Voluntary resignation"}, { text: "Expiration of the term of office"}, { text: "Acceptance of foreign scholarship" }], answer: 3 },
+            {subject: "General Info", question: "After receiving a copy of a favorable decision, a client gave jenny, a clerk in the legal department, food items as a token of gratitute. Jenny accepted the food items without hesitation. is she liable under R.A. 6713?", options: [{ text: "Yes, because she receive gifts as a government employee" }, { text: "Yes, because she is part of the office which acted on the case of the client" }, { text: "No, because she was only a clerk"}, { text: "No, because she was not the one who drafted the decision"}, { text: "No, because acceptance of unsolicited gifts of nominal value after the transaction is completed is not included in the prohibition" }], answer: 1 },
+            {subject: "General Info", question: "Heads of government-owned or controlled corporations (GOCC) are required to submit their Statement of Assets and Liabilities and Net Worth to the __________.", options: [{ text: "Office of the President" }, { text: "Their Respective Offices" }, { text: "House of Representatives"}, { text: "Supreme Court of the Philippines"}, { text: "National Office of the Ombudsman" }], answer: 4 },
+            {subject: "General Info", question: "The Commission on Human Rights has all the following powers and functions EXCEPT to __________.", options: [{ text: "Prosecute human rights offenders" }, { text: "Investigate all forms of human rights violation" }, { text: "Exercise visitorial powers over jails and prisons"}, { text: "Recommend measures to promote human rights"}, { text: "Adopt and implement its operational guidelines and rules on procedure" }], answer: 0 },
+            {subject: "General Info", question: "All of the following, EXCEPT one, are functions or services that volunteers in the government can perform. Which is the exception?", options: [{ text: "Investigation" }, { text: "Advisory" }, { text: "Counseling"}, { text: "Humanitarian"}, { text: "Recommendation" }], answer: 4 },
+            {subject: "General Info", question: "Which of the following best describes the importance of forests?", options: [{ text: "They provide oxygen" }, { text: "They are rich sources of water" }, { text: "They protect us from typhoon"}, { text: "They are good sources of timber"}, { text: "They serve as habitat to wildlife" }], answer: 4 },
+            {subject: "General Info", question: "Monoculture cropping or planting a single crop in a large area is not advisable because it __________.", options: [{ text: "Causes drought" }, { text: "Requires more water" }, { text: "Lower the water table"}, { text: "Requires less fertilizer"}, { text: "Promotes pest infestation" }], answer: 4 },
+            {subject: "General Info", question: "The biggest threat to biodiversity, which is the variety and variability among living things, is the __________.", options: [{ text: "Over-hunting of endangered species" }, { text: "Overexploitation of resource" }, { text: "Introduction of alien species in the ecosystem"}, { text: "Rising incidence of pest infestation"}, { text: "Destruction of wildlife habitats" }], answer: 4 },
+            {subject: "General Info", question: "The most dangerous effect of deforestation is __________. ", options: [{ text: "Soil erosion" }, { text: "Eutrophication" }, { text: "Sedimentation"}, { text: "Acidification"}, { text: "Siltation" }], answer: 0 },
+            {subject: "General Info", question: "For expenditures processing of documents, except otherwise provided by law or regulation, how many initials or signature must any written action or decision contain?", options: [{ text: "6" }, { text: "5" }, { text: "4"}, { text: "3"},  { text: "2" }], answer: 2 },
+            {subject: "General Info", question: "Every government agency is required to develop, update regularly, and make available to the transacting public __________.", options: [{ text: "the names of action officers" }, { text: "the performance targets" }, { text: "the rates of service fees"}, { text: "a service guide"}, { text: "a directory of officials" }], answer: 2 },
+            {subject: "General Info", question: "Under the 1987 Philippine Constitution, who has the power to declare the existence of a state of war?", options: [{ text: "The President" }, { text: "The Chief Justice" }, { text: "The Congress"}, { text: "The Senate" }, { text: "The Armed Forces of the Philippines"}], answer: 2 },
+            {subject: "General Info", question: "Under the 1987 Philippine Constitution, which body has the authority to review treaties before they become part of Philippine law?", options: [{ text: "The President" }, { text: "The House of Representatives" }, { text: "The Supreme Court"}, { text: "The Senate"}, { text: "The Department of Foreign Affairs" }], answer: 3 },
+            {subject: "General Info", question: "Which of the following rights is NOT explicitly mentioned in the Bill of Rights under the 1987 Philippine Constitution?", options: [{ text: "Right to due process" }, { text: "Right to freedom of speech" }, { text: "Right to bear arms"}, { text: "Right to equal protection under the law"}, { text: "Right against double jeopardy" }], answer: 2 },
+        ];
+
+        let questions = allQuestions.sort(() => Math.random() - 0.5).slice(0, 20);
+
+        let currentQuestion = 0;
+        let score = {  "General Info": 0, };
+        let totalQuestions = { "General Info": 0};
+        
+
+        questions.forEach(q => totalQuestions[q.subject] = (totalQuestions[q.subject] || 0) + 1);
+        
+        let timerRunning = true;
+        let timeLeft = 600;
+
+        function updateTimer() {
+            if (!timerRunning) return; 
+        
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            document.getElementById("timer").textContent = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        
+            if (timeLeft > 0) {
+                timeLeft--;
+                setTimeout(updateTimer, 1000);
+            } else {
+                submitQuiz();
+            }
+        }
+
+        function selectAnswer(index) {
+            let options = document.querySelectorAll(".option-item");
+        
+            options.forEach(option => option.classList.remove("selected"));
+           
+            let radioButtons = document.querySelectorAll("input[name='option']");
+        
+            if (radioButtons[index].checked) {
+                options[index].classList.add("selected");
+            }
+        }
+
+        function loadQuestion() {
+            document.getElementById("progress-bar").style.width = `${(currentQuestion / questions.length) * 100}%`;
+            if (currentQuestion < questions.length) {
+                let questionData = questions[currentQuestion];
+                document.getElementById("question").textContent = questionData.question;
+                let optionsList = document.getElementById("options");
+                optionsList.innerHTML = "";
+
+                let questionImage = document.getElementById("question-image");
+            
+                if (questionData.subject === "Logic" && questionData.image) {
+                    questionImage.src = questionData.image;
+                    questionImage.classList.remove("hidden");
+                } else {
+                    questionImage.classList.add("hidden");
+                }
+
+                questionData.options.forEach((option, index) => {
+                    let li = document.createElement("li");
+                    li.classList.add("option-item");
+
+                    let imgTag = questionData.subject === "Logic" && option.image 
+                        ? `<img src="${option.image}" alt="${option.text}" class="option-img">` 
+                        : "";
+
+                    li.innerHTML = `<label>
+                        <input type="radio" name="option" value="${index}">
+                        ${imgTag} ${option.text}
+                    </label>`;
+
+            
+                    li.querySelector("input").addEventListener("change", function () {
+                        selectAnswer(index);
+                    });
+
+                    optionsList.appendChild(li);
+
+                });
+            } else {
+                submitQuiz();
+            }
+        }
+        
+
+        function nextQuestion() {
+            let selectedOption = document.querySelector("input[name='option']:checked");
+            if (selectedOption) {
+                let subject = questions[currentQuestion].subject;
+                if (parseInt(selectedOption.value) === questions[currentQuestion].answer) {
+                    score[subject]++;
+                }
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                alert("Please select an option!");
+            }
+        }
+        
+        function submitQuiz() {
+
+            timerRunning = false;
+        
+   
+            document.getElementById("quiz").classList.add("hidden");
+            document.getElementById("result").classList.remove("hidden");
+        
+            let resultText = "";
+            let isPassed = true; 
+        
+            console.log("Score object:", score);
+            console.log("Total Questions object:", totalQuestions);
+        
+            if (!score || !totalQuestions || Object.keys(score).length === 0) {
+                resultText = "<p>Error: No quiz data found. Please try again.</p>";
+                isPassed = false;
+            } else {
+                for (let subject in score) {
+                    let total = totalQuestions[subject] || 1; 
+                    let obtained = score[subject] || 0; 
+                    let percentage = ((obtained / total) * 100).toFixed(2);
+                    let status = percentage >= 80 ? "Passed ✅" : "Failed ❌";
+        
+                    if (percentage < 80) isPassed = false; 
+                    resultText += `<p>${subject}: ${percentage}% - ${status}</p>`;
+                }
+            }
+        
+
+            resultText += `<h3>${isPassed ? "Congratulations! You passed the quiz! 🎉" : "You did not meet the passing score. Try again! ❌"}</h3>`;
+        
+            document.getElementById("score").innerHTML = resultText;
+        }
+        
+        	
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = {"General Info": 0 };
+            timeLeft = 600;
+            timerRunning = true; 
+            questions = allQuestions.sort(() => Math.random() - 0.5).slice(0, 2);
+        
+            document.getElementById("quiz").classList.remove("hidden");
+            document.getElementById("result").classList.add("hidden");
+        
+            updateTimer(); 
+            loadQuestion(); 
+        }
+        
+        loadQuestion();
+        updateTimer();
+    </script>
+</body>
+</html>
